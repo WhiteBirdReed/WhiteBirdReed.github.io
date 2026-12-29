@@ -157,24 +157,6 @@ const EMAIL = "you@example.com";       // ← 换成你的邮箱（关于我那�
     }, { passive: true });
   }
 
-  /* ---------- 卡片：跟随鼠标的聚光 + 轻微倾斜 ---------- */
-  if (!reduce && canHover) {
-    document.querySelectorAll('.card').forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--cx', (px * 100).toFixed(1) + '%');
-        card.style.setProperty('--cy', (py * 100).toFixed(1) + '%');
-        const rx = (0.5 - py) * 7;
-        const ry = (px - 0.5) * 7;
-        card.style.transform =
-          'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
-      });
-      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-    });
-  }
-
   /* ---------- 一键复制邮箱 ---------- */
   const emailBtn = $('copy-email');
   if (emailBtn) {
@@ -212,9 +194,8 @@ const EMAIL = "you@example.com";       // ← 换成你的邮箱（关于我那�
   const COMMANDS = [
     { label: '跳转到 · 开场', hint: '00', run: () => goTo('hero') },
     { label: '跳转到 · 关键词', hint: '01', run: () => goTo('words') },
-    { label: '跳转到 · 项目', hint: '02', run: () => goTo('projects') },
-    { label: '跳转到 · 关于我', hint: '03', run: () => goTo('about') },
-    { label: '跳转到 · GitHub', hint: '04', run: () => goTo('github') },
+    { label: '跳转到 · 关于我', hint: '02', run: () => goTo('about') },
+    { label: '跳转到 · GitHub', hint: '03', run: () => goTo('github') },
     { label: '切换深浅色主题', hint: '主题', run: toggleTheme },
     { label: '复制邮箱', hint: EMAIL, run: () => { if (emailBtn) emailBtn.click(); } },
     { label: '打开 GitHub 主页', hint: '↗', run: () => window.open(ghUrl, '_blank', 'noopener') }
