@@ -354,6 +354,17 @@ const EMAIL = "you@example.com";       // ← 换成你的邮箱（关于我那�
     return a;
   }
 
+  /* 带超时的请求：网络卡住时不至于一直停在「加载中…」 */
+  async function fetchWithTimeout(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(url, { signal: ctrl.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function loadGitHub() {
     if (!user) {
       renderEmpty('打开 script.js，把最上面的 GITHUB_USER 填成你的用户名，这一屏就会自动显示头像、仓库和关注数。');
@@ -362,8 +373,8 @@ const EMAIL = "you@example.com";       // ← 换成你的邮箱（关于我那�
     try {
       const base = 'https://api.github.com/users/' + encodeURIComponent(user);
       const [ur, rr] = await Promise.all([
-        fetch(base),
-        fetch(base + '/repos?sort=updated&per_page=100')
+        fetchWithTimeout(base, 8000),
+        fetchWithTimeout(base + '/repos?sort=updated&per_page=100', 8000)
       ]);
       if (!ur.ok) throw new Error('HTTP ' + ur.status);
       const u = await ur.json();
@@ -420,7 +431,8 @@ const EMAIL = "you@example.com";       // ← 换成你的邮箱（关于我那�
       $('gh-name').textContent = '@' + user;
       $('gh-login').textContent = user;
       $('gh-link').href = 'https://github.com/' + encodeURIComponent(user);
-      $('gh-note').textContent = '没能从 GitHub 拿到数据（' + err.message + '），可能是网络问题或 API 限流。点右上角可以直接去主页。';
+      const why = err && err.name === 'AbortError' ? '请求超时' : err.message;
+      $('gh-note').textContent = '没能从 GitHub 拿到数据（' + why + '），可能是网络问题或 API 限流。点右上角可以直接去主页。';
     }
   }
 
