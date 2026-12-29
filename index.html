@@ -1,1 +1,165 @@
-111
+<!doctype html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOGGB · 个人主页</title>
+<meta name="description" content="NOGGB 的个人主页：关于我，以及我的 GitHub。">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 背景：两团光晕 + 细网格，随滚动做视差 -->
+<div class="bg" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="bg-grid"></span>
+</div>
+
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+<nav class="dots" id="dots" aria-label="章节导航"></nav>
+
+<main>
+
+  <!-- 00 开场 -->
+  <section class="panel hero" id="hero" data-label="开场">
+    <div class="hero-inner">
+      <p class="eyebrow reveal">你好，我是</p>
+      <h1 class="title" data-split>NOGGB</h1>
+      <p class="tagline reveal" style="--i:4">把想法写出来，让它跑起来。<span class="ph">占位文案，换成你的一句话介绍</span></p>
+      <div class="hero-actions reveal" style="--i:5">
+        <a class="btn primary" href="#github">看我的 GitHub</a>
+        <a class="btn" href="#about">关于我</a>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><span>向下滑</span><i></i></div>
+  </section>
+
+  <!-- 01 关键词：整行文字随滚动横向滑动 -->
+  <section class="panel words" id="words" data-label="关键词">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <span class="idx">01</span>
+        <h2>我在折腾的事</h2>
+        <p class="sec-sub"><span class="ph">占位关键词，替换成你自己的</span></p>
+      </header>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="track" data-speed="1" data-base="-60">
+        <span>写代码</span><span>做工具</span><span>折腾开源</span><span>学新东西</span>
+        <span>写代码</span><span>做工具</span><span>折腾开源</span><span>学新东西</span>
+      </div>
+    </div>
+    <div class="marquee outline" aria-hidden="true">
+      <div class="track" data-speed="-1" data-base="-260">
+        <span>前端</span><span>后端</span><span>脚本</span><span>自动化</span>
+        <span>前端</span><span>后端</span><span>脚本</span><span>自动化</span>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="track" data-speed="0.6" data-base="-140">
+        <span>从零开始</span><span>边做边学</span><span>保持好奇</span>
+        <span>从零开始</span><span>边做边学</span><span>保持好奇</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 项目 -->
+  <section class="panel projects" id="projects" data-label="项目">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <span class="idx">02</span>
+        <h2>做过的东西</h2>
+      </header>
+      <div class="grid">
+        <article class="card reveal" style="--i:0">
+          <span class="card-no">01</span>
+          <h3>项目名称<span class="ph">占位</span></h3>
+          <p>一句话说明它是什么、解决了什么问题。</p>
+          <div class="card-meta"><span>技术栈</span><a href="#projects">查看 ↗</a></div>
+        </article>
+        <article class="card reveal" style="--i:1">
+          <span class="card-no">02</span>
+          <h3>项目名称<span class="ph">占位</span></h3>
+          <p>一句话说明它是什么、解决了什么问题。</p>
+          <div class="card-meta"><span>技术栈</span><a href="#projects">查看 ↗</a></div>
+        </article>
+        <article class="card reveal" style="--i:2">
+          <span class="card-no">03</span>
+          <h3>项目名称<span class="ph">占位</span></h3>
+          <p>一句话说明它是什么、解决了什么问题。</p>
+          <div class="card-meta"><span>技术栈</span><a href="#projects">查看 ↗</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 关于我 -->
+  <section class="panel about" id="about" data-label="关于我">
+    <div class="wrap two">
+      <aside class="about-side reveal">
+        <div class="avatar" data-parallax="0.12">
+          <img id="about-avatar" alt="" hidden>
+          <span id="about-initials">N</span>
+        </div>
+        <h2 class="about-name">NOGGB</h2>
+        <p class="about-role"><span class="ph">这里写你的身份：学生 / 工程师 / 独立开发者</span></p>
+        <ul class="links">
+          <li><a id="about-gh" href="https://github.com/" target="_blank" rel="noopener">GitHub ↗</a></li>
+          <li><a href="mailto:you@example.com">邮箱 ↗</a></li>
+        </ul>
+      </aside>
+      <div class="about-main">
+        <header class="sec-head reveal">
+          <span class="idx">03</span>
+          <h2>关于我</h2>
+        </header>
+        <p class="reveal" style="--i:1"><span class="ph">第一段：你是谁、现在在做什么。写两三句就够，别写成简历。</span></p>
+        <p class="reveal" style="--i:2"><span class="ph">第二段：你感兴趣的方向、正在学的东西、为什么做这个网站。</span></p>
+        <p class="reveal" style="--i:3"><span class="ph">第三段：怎么找到你，比如邮箱、社交账号、常用平台。</span></p>
+        <ul class="chips reveal" style="--i:4">
+          <li>技能一</li><li>技能二</li><li>技能三</li><li>技能四</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 GitHub：数据实时从 GitHub API 拉取 -->
+  <section class="panel github" id="github" data-label="GitHub">
+    <div class="wrap">
+      <header class="sec-head reveal">
+        <span class="idx">04</span>
+        <h2>GitHub</h2>
+      </header>
+
+      <div class="gh-card reveal" style="--i:1">
+        <div class="gh-top">
+          <img id="gh-avatar" class="gh-avatar" alt="" hidden>
+          <div class="gh-id">
+            <h3 id="gh-name">加载中…</h3>
+            <p class="gh-login">@<span id="gh-login">—</span></p>
+            <p id="gh-bio" class="gh-bio"></p>
+          </div>
+          <a id="gh-link" class="btn primary" href="https://github.com/" target="_blank" rel="noopener">去主页 ↗</a>
+        </div>
+
+        <ul class="gh-stats">
+          <li><b id="gh-repos" data-count="0">0</b><span>公开仓库</span></li>
+          <li><b id="gh-followers" data-count="0">0</b><span>关注者</span></li>
+          <li><b id="gh-following" data-count="0">0</b><span>正在关注</span></li>
+        </ul>
+
+        <div class="gh-repos" id="gh-repos-list"></div>
+        <p class="gh-note" id="gh-note"></p>
+      </div>
+
+      <footer class="foot reveal" style="--i:2">© <span id="year"></span> NOGGB</footer>
+    </div>
+  </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
