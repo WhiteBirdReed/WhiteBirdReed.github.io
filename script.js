@@ -1,16 +1,47 @@
 /* ==========================================================
    NOGGB 个人主页 · 脚本
-   1) 往下翻到「04 GitHub」那一屏，把 GITHUB_USER 填成你的用户名
+   1) GITHUB_USER / EMAIL 在下面改
    2) 页面文字都在 index.html 里，直接改
    ========================================================== */
 const GITHUB_USER = "WhiteBirdReed";   // ← 你的 GitHub 用户名
+const EMAIL = "you@example.com";       // ← 换成你的邮箱（关于我那一屏的「复制」按钮）
 
 (() => {
   const root = document.documentElement;
   root.classList.remove('no-js');
 
+  const $ = (id) => document.getElementById(id);
   const panels = [...document.querySelectorAll('.panel')];
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover)').matches;
+
+  /* ---------- 提示条 ---------- */
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('is-on'), 2000);
+  }
+
+  /* ---------- 主题切换（记住选择） ---------- */
+  const THEME_KEY = 'noggb-theme';
+  function applyTheme(t) {
+    root.dataset.theme = t;
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    const btn = $('theme-toggle');
+    if (btn) btn.setAttribute('aria-label', t === 'light' ? '切换到深色主题' : '切换到浅色主题');
+  }
+  function toggleTheme() {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    toast(next === 'light' ? '已切换到浅色' : '已切换到深色');
+  }
+  applyTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+  const themeBtn = $('theme-toggle');
+  if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
   /* ---------- 标题拆字，逐个弹入 ---------- */
   document.querySelectorAll('[data-split]').forEach((el) => {
@@ -26,7 +57,7 @@ const GITHUB_USER = "WhiteBirdReed";   // ← 你的 GitHub 用户名
   });
 
   /* ---------- 右侧圆点导航 ---------- */
-  const dots = document.getElementById('dots');
+  const dots = $('dots');
   panels.forEach((p, i) => {
     const a = document.createElement('a');
     a.className = 'dot';
@@ -41,7 +72,7 @@ const GITHUB_USER = "WhiteBirdReed";   // ← 你的 GitHub 用户名
   });
   const dotEls = [...dots.children];
 
-  /* ---------- 进入视口 → 触发进场动画 + 数字滚动 ---------- */
+  /* ---------- 进入视口 → 进场动画 + 数字滚动 ---------- */
   function runCounters(scope) {
     scope.querySelectorAll('[data-count]:not(.done)').forEach((el) => {
       el.classList.add('done');
@@ -73,7 +104,7 @@ const GITHUB_USER = "WhiteBirdReed";   // ← 你的 GitHub 用户名
   }
 
   /* ---------- 滚动驱动：进度条 / 视差 / 横向滑动 ---------- */
-  const bar = document.getElementById('bar');
+  const bar = $('bar');
   const parallaxEls = [...document.querySelectorAll('[data-parallax]')];
   const tracks = [...document.querySelectorAll('.marquee .track')];
   let ticking = false;
@@ -112,8 +143,166 @@ const GITHUB_USER = "WhiteBirdReed";   // ← 你的 GitHub 用户名
   window.addEventListener('resize', onScroll);
   onScroll();
 
+  /* ---------- 光标光晕 ---------- */
+  if (!reduce && canHover) {
+    let raf = 0;
+    window.addEventListener('mousemove', (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        root.style.setProperty('--mx', e.clientX + 'px');
+        root.style.setProperty('--my', e.clientY + 'px');
+        root.classList.add('has-cursor');
+      });
+    }, { passive: true });
+  }
+
+  /* ---------- 卡片：跟随鼠标的聚光 + 轻微倾斜 ---------- */
+  if (!reduce && canHover) {
+    document.querySelectorAll('.card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--cx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--cy', (py * 100).toFixed(1) + '%');
+        const rx = (0.5 - py) * 7;
+        const ry = (px - 0.5) * 7;
+        card.style.transform =
+          'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  /* ---------- 一键复制邮箱 ---------- */
+  const emailBtn = $('copy-email');
+  if (emailBtn) {
+    const email = emailBtn.dataset.email || EMAIL;
+    const emailText = $('email-text');
+    if (emailText) emailText.textContent = email;
+    emailBtn.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(email);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = email;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        toast('已复制邮箱 ' + email);
+      } catch (err) {
+        toast('邮箱：' + email);
+      }
+    });
+  }
+
+  /* ---------- Ctrl+K 快捷导航 ---------- */
+  let ghUrl = 'https://github.com/' + GITHUB_USER;
+  function goTo(id) {
+    const el = $(id);
+    if (el) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  const COMMANDS = [
+    { label: '跳转到 · 开场', hint: '00', run: () => goTo('hero') },
+    { label: '跳转到 · 关键词', hint: '01', run: () => goTo('words') },
+    { label: '跳转到 · 项目', hint: '02', run: () => goTo('projects') },
+    { label: '跳转到 · 关于我', hint: '03', run: () => goTo('about') },
+    { label: '跳转到 · GitHub', hint: '04', run: () => goTo('github') },
+    { label: '切换深浅色主题', hint: '主题', run: toggleTheme },
+    { label: '复制邮箱', hint: EMAIL, run: () => { if (emailBtn) emailBtn.click(); } },
+    { label: '打开 GitHub 主页', hint: '↗', run: () => window.open(ghUrl, '_blank', 'noopener') }
+  ];
+
+  const palette = $('palette');
+  const input = $('palette-input');
+  const list = $('palette-list');
+  let filtered = COMMANDS.slice();
+  let active = 0;
+
+  function renderPalette() {
+    if (!list) return;
+    list.textContent = '';
+    filtered.forEach((cmd, i) => {
+      const li = document.createElement('li');
+      li.className = 'palette-item' + (i === active ? ' is-active' : '');
+      li.setAttribute('role', 'option');
+      const name = document.createElement('span');
+      name.textContent = cmd.label;
+      const hint = document.createElement('span');
+      hint.className = 'hint';
+      hint.textContent = cmd.hint;
+      li.append(name, hint);
+      li.addEventListener('click', () => runCommand(i));
+      list.appendChild(li);
+    });
+    if (!filtered.length) {
+      const li = document.createElement('li');
+      li.className = 'palette-item';
+      li.textContent = '没有匹配的命令';
+      list.appendChild(li);
+    }
+  }
+
+  function openPalette() {
+    if (!palette) return;
+    palette.hidden = false;
+    if (input) { input.value = ''; }
+    filtered = COMMANDS.slice();
+    active = 0;
+    renderPalette();
+    if (input) input.focus();
+  }
+  function closePalette() { if (palette) palette.hidden = true; }
+  function runCommand(i) {
+    const cmd = filtered[i];
+    if (!cmd) return;
+    closePalette();
+    cmd.run();
+  }
+  function filterPalette() {
+    const q = (input ? input.value : '').trim().toLowerCase();
+    filtered = COMMANDS.filter((c) =>
+      c.label.toLowerCase().includes(q) || String(c.hint).toLowerCase().includes(q));
+    active = 0;
+    renderPalette();
+  }
+
+  if (input) input.addEventListener('input', filterPalette);
+  const cmdOpen = $('cmd-open');
+  if (cmdOpen) cmdOpen.addEventListener('click', openPalette);
+  if (palette) {
+    palette.addEventListener('click', (e) => {
+      if (e.target.closest('[data-close]')) closePalette();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    const isOpen = palette && !palette.hidden;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (isOpen) closePalette(); else openPalette();
+      return;
+    }
+    if (!isOpen) return;
+    if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+    else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      active = filtered.length ? (active + 1) % filtered.length : 0;
+      renderPalette();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      active = filtered.length ? (active - 1 + filtered.length) % filtered.length : 0;
+      renderPalette();
+    } else if (e.key === 'Enter') { e.preventDefault(); runCommand(active); }
+  });
+
   /* ---------- GitHub：实时拉取 ---------- */
-  const $ = (id) => document.getElementById(id);
   const yearEl = $('year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
@@ -180,6 +369,7 @@ const GITHUB_USER = "WhiteBirdReed";   // ← 你的 GitHub 用户名
       const u = await ur.json();
       const repos = rr.ok ? await rr.json() : [];
 
+      ghUrl = u.html_url || ghUrl;
       $('gh-name').textContent = u.name || u.login;
       $('gh-login').textContent = u.login;
       $('gh-bio').textContent = u.bio || '';
@@ -215,13 +405,13 @@ const GITHUB_USER = "WhiteBirdReed";   // ← 你的 GitHub 用户名
       });
       if (panel.classList.contains('is-in')) runCounters(panel);
 
-      const list = $('gh-repos-list');
-      list.textContent = '';
+      const list2 = $('gh-repos-list');
+      list2.textContent = '';
       const shown = repos
         .slice()
         .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.pushed_at) - new Date(a.pushed_at)))
         .slice(0, 6);
-      shown.forEach((r) => list.appendChild(repoCard(r)));
+      shown.forEach((r) => list2.appendChild(repoCard(r)));
 
       $('gh-note').textContent = shown.length
         ? '数据来自 GitHub 公开 API，每次打开页面实时获取。'
